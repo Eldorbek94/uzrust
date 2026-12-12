@@ -1,0 +1,81 @@
+ishlat std::collections::Lugat;
+
+#[derive(Debug, Clone)]
+tuzilma Talaba {
+    ism: Satr,
+    ball: u32,
+}
+
+tanlov Baho {
+    Alo,
+    YaxshiBaho,
+    Qoniqarli,
+    Yiqildi,
+}
+
+amalga Talaba {
+    funksiya yangi(ism: &str, ball: u32) -> Ozi {
+        Talaba { ism: Satr::dan(ism), ball }
+    }
+
+    funksiya baho(&ozi) -> Baho {
+        moslash ozi.ball {
+            86..=100 => Baho::Alo,
+            71..=85 => Baho::YaxshiBaho,
+            56..=70 => Baho::Qoniqarli,
+            _ => Baho::Yiqildi,
+        }
+    }
+}
+
+funksiya bolish(a: i32, b: i32) -> Natija<i32, Satr> {
+    agar b == 0 {
+        qaytar Xato(Satr::dan("nolga bo'lib bo'lmaydi"));
+    }
+    Yaxshi(a / b)
+}
+
+funksiya eng_yaxshi(royxat: &[Talaba]) -> Ixtiyoriy<&Talaba> {
+    royxat.takror().max_by_key(|t| t.ball)
+}
+
+funksiya asosiy() {
+    deylik ozgar talabalar = Vektor::yangi();
+    talabalar.qosh(Talaba::yangi("Aziz", 92));
+    talabalar.qosh(Talaba::yangi("Malika", 78));
+    talabalar.qosh(Talaba::yangi("Jasur", 45));
+
+    har t ichida &talabalar {
+        deylik matn = moslash t.baho() {
+            Baho::Alo => "a'lo",
+            Baho::YaxshiBaho => "yaxshi",
+            Baho::Qoniqarli => "qoniqarli",
+            Baho::Yiqildi => "yiqildi",
+        };
+        yozln!("{:<8} {:>3} ball — {}", t.ism, t.ball, matn);
+    }
+
+    deylik jami: u32 = talabalar.takror().map(|t| t.ball).yigindi();
+    yozln!("O'rtacha: {}", jami / talabalar.uzunlik() sifatida u32);
+
+    agar deylik Bor(t) = eng_yaxshi(&talabalar) {
+        yozln!("Eng yaxshisi: {}", t.ism);
+    }
+
+    deylik ozgar sanoq: Lugat<char, u32> = Lugat::yangi();
+    har t ichida &talabalar {
+        *sanoq.entry(t.ism.chars().next().och()).or_insert(0) += 1;
+    }
+
+    moslash bolish(10, 0) {
+        Yaxshi(n) => yozln!("Natija: {n}"),
+        Xato(x) => yozln!("Xato: {x}"),
+    }
+
+    deylik ozgar i = 3;
+    toki i > 0 {
+        yoz!("{i}... ");
+        i -= 1;
+    }
+    yozln!("Start!");
+}

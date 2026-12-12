@@ -1,0 +1,118 @@
+mod lugat;
+mod tarjimon;
+
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{exit, Command};
+
+const YORDAM: &str = "\
+uzrust — o'zbekcha kalit so'zli Rust
+
+Foydalanish:
+  uzrust ishga   <fayl.uzrs> [-- argumentlar]   Kompilyatsiya qilib ishga tushiradi
+  uzrust qur     <fayl.uzrs>                    Bajariladigan fayl yaratadi
+  uzrust tarjima <fayl.uzrs>                    Rust kodini ekranga chiqaradi
+  uzrust teskari <fayl.rs>                      Rust kodini o'zbekchaga o'giradi
+  uzrust lugat                                  Barcha so'zlar ro'yxati";
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let buyruq = args.first().map(String::as_str).unwrap_or("");
+
+    let uz_rust: HashMap<&str, &str> = lugat::LUGAT.iter().copied().collect();
+    let rust_uz: HashMap<&str, &str> = lugat::LUGAT.iter().map(|(u, r)| (*r, *u)).collect();
+
+    match buyruq {
+        "lugat" => {
+            for (u, r) in lugat::LUGAT {
+                println!("{u:<14} → {r}");
+            }
+        }
+        "tarjima" => print!("{}", tarjimon::ogir(&oqi(fayl_arg(&args)), &uz_rust)),
+        "teskari" => print!("{}", tarjimon::ogir(&oqi(fayl_arg(&args)), &rust_uz)),
+        "qur" | "build" => {
+            let bin = qur(fayl_arg(&args), &uz_rust);
+            println!("Tayyor: {}", bin.display());
+        }
+        "ishga" | "run" => {
+            let bin = qur(fayl_arg(&args), &uz_rust);
+            let dastur_args: Vec<&String> = args.iter().skip(2).skip_while(|a| *a == "--").collect();
+            let holat = Command::new(&bin).args(dastur_args).status().unwrap_or_else(|e| {
+                eprintln!("xato: dasturni ishga tushirib bo'lmadi: {e}");
+                exit(1)
+            });
+            exit(holat.code().unwrap_or(1));
+        }
+        _ => {
+            println!("{YORDAM}");
+            if !buyruq.is_empty() && buyruq != "yordam" && buyruq != "--help" {
+                exit(2);
+            }
+        }
+    }
+}
+
+fn fayl_arg(args: &[String]) -> &str {
+    args.get(1).map(String::as_str).unwrap_or_else(|| {
+        eprintln!("xato: fayl ko'rsatilmagan\n\n{YORDAM}");
+        exit(2)
+    })
+}
+
+fn oqi(yol: &str) -> String {
+    fs::read_to_string(yol).unwrap_or_else(|e| {
+        eprintln!("xato: '{yol}' faylini o'qib bo'lmadi: {e}");
+        exit(1)
+    })
+}
+
+/// .uzrs faylni Rust'ga o'girib, rustc bilan kompilyatsiya qiladi.
+fn qur(yol: &str, lugat: &HashMap<&str, &str>) -> PathBuf {
+    let manba = oqi(yol);
+    let rust_kod = tarjimon::ogir(&manba, lugat);
+
+    let nom = Path::new(yol).file_stem().and_then(|s| s.to_str()).unwrap_or("dastur");
+    let papka = Path::new(yol).parent().unwrap_or(Path::new(".")).join(".uzrust");
+    fs::create_dir_all(&papka).expect("xato: .uzrust papkasini yaratib bo'lmadi");
+    let rs = papka.join(format!("{nom}.rs"));
+    let bin = papka.join(if cfg!(windows) { format!("{nom}.exe") } else { nom.to_string() });
+    fs::write(&rs, rust_kod).expect("xato: oraliq faylni yozib bo'lmadi");
+
+    let chiqish = Command::new("rustc")
+        .args(["--edition", "2021", "--color", "never", "-o"])
+        .arg(&bin)
+        .arg(&rs)
+        .output()
+        .unwrap_or_else(|e| {
+            eprintln!("xato: rustc topilmadi (Rust o'rnatilganmi?): {e}");
+            exit(1)
+        });
+
+    let xabar = String::from_utf8_lossy(&chiqish.stderr);
+    if !xabar.trim().is_empty() {
+        eprint!("{}", xabarni_ogir(&xabar, &rs.to_string_lossy(), yol));
+    }
+    if !chiqish.status.success() {
+        exit(1);
+    }
+    bin
+}
+
+/// Kompilyator xabarlarini o'zbekchalashtiradi va fayl yo'lini asl .uzrs ga almashtiradi.
+fn xabarni_ogir(xabar: &str, rs_yol: &str, asl_yol: &str) -> String {
+    let mut s = xabar.replace(rs_yol, asl_yol);
+    for (en, uz) in [
+        ("error[", "xato["),
+        ("error:", "xato:"),
+        ("warning:", "ogohlantirish:"),
+        ("help:", "maslahat:"),
+        ("note:", "eslatma:"),
+        ("aborting due to", "to'xtatildi, sababi:"),
+        ("previous error", "oldingi xato"),
+        ("generated", "ta yaratildi"),
+    ] {
+        s = s.replace(en, uz);
+    }
+    s
+}

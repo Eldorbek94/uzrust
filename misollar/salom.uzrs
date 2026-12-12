@@ -1,0 +1,4 @@
+// Birinchi dastur
+funksiya asosiy() {
+    yozln!("Salom, dunyo!");
+}
