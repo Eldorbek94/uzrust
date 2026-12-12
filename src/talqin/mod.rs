@@ -44,8 +44,26 @@ fn rust_kodi(manba: &str) -> String {
     crate::tarjimon::ogir(manba, m)
 }
 
+/// Interpretatorda `async`/`await` yo'q: bunday kod (masalan, sayt) Cargo loyihasida ishlaydi.
+fn asinxronsiz(tokenlar: &[lekser::Token]) -> Result<(), Xato> {
+    match tokenlar
+        .iter()
+        .find(|t| matches!(&t.t, lekser::T::Nom(s) if s == "async" || s == "await"))
+    {
+        Some(t) => Err(Xato::yangi(
+            t.qator,
+            "`asinxron`/`kut` interpretatorda (talqin, muloqot) ishlamaydi. \
+             Sayt kabi dasturlar Cargo loyihasida ishga tushiriladi:\n  \
+             uzrust yangi mening_saytim --sayt\n  cd mening_saytim\n  uzrust ishga"
+                .to_string(),
+        )),
+        None => Ok(()),
+    }
+}
+
 fn yukla(manba: &str) -> Result<Interp, Xato> {
     let tokenlar = lekser::tokenla(&rust_kodi(manba))?;
+    asinxronsiz(&tokenlar)?;
     let elementlar = parser::Parser::yangi(tokenlar).dastur()?;
     let mut i = Interp::yangi();
     i.yukla(elementlar);
@@ -178,7 +196,8 @@ pub fn muloqot() {
 fn muloqot_qadam(i: &mut Interp, m: &std::rc::Rc<Muhit>, matn: &str) -> Result<(), Xato> {
     let rust = rust_kodi(matn);
     let tokenlar = lekser::tokenla(&rust)?;
-    let element_mi = matches!(&tokenlar[0].t, lekser::T::Nom(s) if matches!(s.as_str(), "fn" | "struct" | "enum" | "impl" | "trait" | "use" | "const" | "static" | "mod" | "pub"))
+    asinxronsiz(&tokenlar)?;
+    let element_mi = matches!(&tokenlar[0].t, lekser::T::Nom(s) if matches!(s.as_str(), "fn" | "struct" | "enum" | "impl" | "trait" | "use" | "const" | "static" | "mod" | "pub" | "unsafe" | "extern" | "type"))
         || matches!(&tokenlar[0].t, lekser::T::Belgisi("#"));
     if element_mi {
         let el = parser::Parser::yangi(tokenlar).dastur()?;

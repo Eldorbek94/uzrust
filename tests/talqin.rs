@@ -66,6 +66,11 @@ fn xato_xabarlari() {
             101,
         ),
         ("funksiya boshqa() {}\n", "`asosiy` funksiyasi topilmadi", 1),
+        (
+            "asinxron funksiya salom() {}\nfunksiya asosiy() {}\n",
+            "uzrust yangi mening_saytim --sayt",
+            1,
+        ),
     ];
     for (i, (kod, kutilgan, chiqish_kodi)) in holatlar.iter().enumerate() {
         let f = dir.join(format!("x{i}.uzrs"));
