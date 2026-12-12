@@ -1,9 +1,11 @@
-# Yangi versiya: `v` bilan boshlanadigan teg yuklansa (masalan v0.2.0), har bir tizim uchun
-# tayyor uzrust dasturi yig'iladi va GitHub Releases sahifasiga qo'yiladi.
+# Yangi versiya: Cargo.toml dagi `version` ni oshirib main ga yuklang (yoki `v...` teg yuklang).
+# Shu versiya uchun Release hali bo'lmasa, har bir tizim uchun tayyor uzrust dasturi
+# yig'iladi va GitHub Releases sahifasiga qo'yiladi (teg avtomatik yaratiladi).
 name: Release
 
 on:
   push:
+    branches: ["main"]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -18,8 +20,36 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  versiya:
+    name: Versiyani aniqlash
+    runs-on: ubuntu-latest
+    outputs:
+      teg: ${{ steps.v.outputs.teg }}
+      kerak: ${{ steps.v.outputs.kerak }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.teg || github.ref }}
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            teg="${{ inputs.teg }}"; kerak=true
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            teg="${{ github.ref_name }}"; kerak=true
+          else
+            teg="v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)"
+            if gh release view "$teg" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then kerak=false; else kerak=true; fi
+          fi
+          echo "teg=$teg kerak=$kerak"
+          echo "teg=$teg" >> "$GITHUB_OUTPUT"
+          echo "kerak=$kerak" >> "$GITHUB_OUTPUT"
+
   qurish:
     name: ${{ matrix.nom }}
+    needs: versiya
+    if: needs.versiya.outputs.kerak == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -86,6 +116,8 @@ jobs:
 
   vscode:
     name: VS Code kengaytmasi
+    needs: versiya
+    if: needs.versiya.outputs.kerak == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -107,7 +139,7 @@ jobs:
 
   nashr:
     name: Releases sahifasiga qo'yish
-    needs: [qurish, vscode]
+    needs: [versiya, qurish, vscode]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -117,7 +149,7 @@ jobs:
       - name: Release yaratish
         env:
           GH_TOKEN: ${{ github.token }}
-          TEG: ${{ inputs.teg || github.ref_name }}
+          TEG: ${{ needs.versiya.outputs.teg }}
         run: |
           ls -l fayllar
           cat > izoh.md <<'IZOH'
@@ -139,5 +171,5 @@ jobs:
           if gh release view "$TEG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TEG" fayllar/* --clobber -R "$GITHUB_REPOSITORY"
           else
-            gh release create "$TEG" fayllar/* -R "$GITHUB_REPOSITORY" --title "uzrust $TEG" --notes-file izoh.md --generate-notes
+            gh release create "$TEG" fayllar/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "uzrust $TEG" --notes-file izoh.md --generate-notes
           fi

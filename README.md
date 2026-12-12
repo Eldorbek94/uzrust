@@ -63,11 +63,8 @@ cargo install --git https://github.com/Eldorbek94/uzrust
 
 ### Yangi versiya chiqarish
 
-```bash
-git tag v0.2.0 && git push origin v0.2.0
-```
-
-GitHub Actions testlarni ishga tushiradi va Windows, Linux, macOS (Intel va Apple) uchun dasturlarni yig'adi.
+`Cargo.toml` dagi `version` ni oshirib (masalan `0.3.0`), `main` ga yuklang. Shu versiya uchun Release hali
+bo'lmasa, `v0.3.0` tegi avtomatik yaratiladi. GitHub Actions testlarni ishga tushiradi va Windows, Linux, macOS (Intel va Apple) uchun dasturlarni yig'adi.
 VS Code kengaytmasi (`.vsix`) ham yig'iladi. Hammasi Releases sahifasiga qo'yiladi.
 
 ## Buyruqlar
