@@ -35,11 +35,40 @@ funksiya asosiy() {
 
 ## O'rnatish
 
-Avval Rust kerak (https://rustup.rs). Keyin:
+### Tayyor dastur (Rust shart emas)
+
+**Windows** — PowerShell'da:
+
+```powershell
+irm https://raw.githubusercontent.com/Eldorbek94/uzrust/main/ornatish.ps1 | iex
+```
+
+**Linux / macOS:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Eldorbek94/uzrust/main/ornatish.sh | sh
+```
+
+Yoki [Releases](https://github.com/Eldorbek94/uzrust/releases/latest) sahifasidan arxivni qo'lda yuklab oling.
+Uni oching va `uzrust` dasturini PATH'dagi papkaga qo'ying. Tekshirish: `uzrust versiya`.
+
+Tayyor dastur bilan `uzrust talqin`, `uzrust muloqot`, `uzrust tekshir` va `uzrust tarjima` darrov ishlaydi.
+`uzrust ishga`, `uzrust qur` va Cargo loyihalari (saytlar) uchun qo'shimcha ravishda Rust kerak: https://rustup.rs
+
+### Rust orqali
 
 ```bash
 cargo install --git https://github.com/Eldorbek94/uzrust
 ```
+
+### Yangi versiya chiqarish
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+GitHub Actions testlarni ishga tushiradi va Windows, Linux, macOS (Intel va Apple) uchun dasturlarni yig'adi.
+VS Code kengaytmasi (`.vsix`) ham yig'iladi. Hammasi Releases sahifasiga qo'yiladi.
 
 ## Buyruqlar
 
@@ -53,6 +82,7 @@ cargo install --git https://github.com/Eldorbek94/uzrust
 | `uzrust tarjima fayl.uzrs` | Hosil bo'lgan Rust kodini ko'rsatadi |
 | `uzrust teskari fayl.rs` | Rust kodini o'zbekchaga o'giradi |
 | `uzrust lugat` | Barcha so'zlar ro'yxati |
+| `uzrust versiya` | Versiyani ko'rsatadi |
 
 ## Cargo loyihalari va veb-saytlar
 

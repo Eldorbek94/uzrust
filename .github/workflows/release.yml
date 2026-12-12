@@ -1,0 +1,143 @@
+# Yangi versiya: `v` bilan boshlanadigan teg yuklansa (masalan v0.2.0), har bir tizim uchun
+# tayyor uzrust dasturi yig'iladi va GitHub Releases sahifasiga qo'yiladi.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      teg:
+        description: "Mavjud teg (masalan v0.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  qurish:
+    name: ${{ matrix.nom }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            test: true
+          - nom: linux-x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            test: true
+          - nom: macos-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            test: true
+          - nom: macos-x86_64
+            os: macos-latest
+            target: x86_64-apple-darwin
+            test: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.teg || github.ref }}
+
+      - name: Rust o'rnatish
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add ${{ matrix.target }}
+
+      - name: musl-tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Testlar
+        if: matrix.test
+        run: cargo test --release
+
+      - name: Yig'ish
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Arxivlash (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force uzrust | Out-Null
+          Copy-Item target/${{ matrix.target }}/release/uzrust.exe uzrust/
+          Copy-Item README.md, LICENSE uzrust/
+          Compress-Archive -Path uzrust/* -DestinationPath uzrust-${{ matrix.nom }}.zip
+
+      - name: Arxivlash (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p uzrust
+          cp target/${{ matrix.target }}/release/uzrust README.md LICENSE uzrust/
+          tar -czf uzrust-${{ matrix.nom }}.tar.gz uzrust
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uzrust-${{ matrix.nom }}
+          path: uzrust-${{ matrix.nom }}.*
+
+  vscode:
+    name: VS Code kengaytmasi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.teg || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: .vsix yig'ish
+        working-directory: vscode
+        run: |
+          npm ci
+          npm test
+          npx vsce package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uzrust-vscode
+          path: vscode/*.vsix
+
+  nashr:
+    name: Releases sahifasiga qo'yish
+    needs: [qurish, vscode]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: fayllar
+          merge-multiple: true
+      - name: Release yaratish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEG: ${{ inputs.teg || github.ref_name }}
+        run: |
+          ls -l fayllar
+          cat > izoh.md <<'IZOH'
+          ## O'rnatish (Rust shart emas)
+
+          | Tizim | Fayl |
+          |---|---|
+          | Windows | `uzrust-windows-x86_64.zip` |
+          | Linux | `uzrust-linux-x86_64.tar.gz` |
+          | macOS (Apple M1/M2/M3...) | `uzrust-macos-arm64.tar.gz` |
+          | macOS (Intel) | `uzrust-macos-x86_64.tar.gz` |
+          | VS Code kengaytmasi | `uzrust-*.vsix` |
+
+          Arxivni oching va `uzrust` dasturini PATH'dagi papkaga qo'ying. Batafsil: README.
+
+          `uzrust talqin` va `uzrust muloqot` uchun boshqa hech narsa kerak emas.
+          `uzrust ishga`, Cargo loyihalari va saytlar uchun Rust (https://rustup.rs) kerak.
+          IZOH
+          if gh release view "$TEG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TEG" fayllar/* --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TEG" fayllar/* -R "$GITHUB_REPOSITORY" --title "uzrust $TEG" --notes-file izoh.md --generate-notes
+          fi

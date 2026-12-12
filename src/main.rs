@@ -20,6 +20,7 @@ Foydalanish:
   uzrust tarjima <fayl.uzrs>                    Rust kodini ekranga chiqaradi
   uzrust teskari <fayl.rs>                      Rust kodini o'zbekchaga o'giradi
   uzrust lugat                                  Barcha so'zlar ro'yxati
+  uzrust versiya                                Versiyani ko'rsatadi
 
 Cargo loyihalari (crates.io kutubxonalari bilan):
   uzrust yangi <nom> [--sayt]                   Yangi loyiha (--sayt: axum veb-sayt namunasi)
@@ -36,6 +37,7 @@ fn main() {
     let rust_uz: HashMap<&str, &str> = lugat::LUGAT.iter().rev().map(|(u, r)| (*r, *u)).collect();
 
     match buyruq {
+        "versiya" | "--version" | "-V" => println!("uzrust {}", env!("CARGO_PKG_VERSION")),
         "lugat" => {
             for (u, r) in lugat::LUGAT {
                 println!("{u:<14} → {r}");

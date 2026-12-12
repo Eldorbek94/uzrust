@@ -151,6 +151,8 @@ impl Loyiha {
         let mut s = qator.to_string();
         for (rs, uzrs) in &self.juftlar {
             s = s.replace(rs.as_str(), uzrs);
+            // Windows'da cargo yo'llarni `\` bilan yozadi
+            s = s.replace(&rs.replace('/', "\\"), uzrs);
         }
         cargo_xabari(&crate::atamalar(&s))
     }

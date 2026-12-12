@@ -16,7 +16,7 @@
 
 ## O'rnatish
 
-1. Avval `uzrust` buyrug'ini o'rnating:
+1. Avval `uzrust` dasturini o'rnating (Rust'siz usul: asosiy README'dagi "Tayyor dastur" bo'limi):
 
    ```bash
    cargo install --git https://github.com/Eldorbek94/uzrust
