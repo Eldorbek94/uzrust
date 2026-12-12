@@ -1,0 +1,15 @@
+[package]
+name = "sayt"
+version = "0.1.0"
+edition = "2021"
+
+# uzrust: src/*.uzrs fayllar .uzrust/src/ ga tarjima qilinadi.
+# Kutubxona kerak bo'lsa: uzrust cargo add <nom>
+[[bin]]
+name = "sayt"
+path = ".uzrust/src/main.rs"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }

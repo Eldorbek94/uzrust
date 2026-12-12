@@ -2,7 +2,7 @@
   "name": "uzrust",
   "displayName": "uzrust — o'zbekcha Rust",
   "description": "uzrust (.uzrs) tili uchun rang berish, xatolarni ko'rsatish, snippetlar va ishga tushirish",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "Eldorbek94",
   "license": "MIT",
   "icon": "rasmlar/ikonka.png",

@@ -22,3 +22,14 @@ test("ko'rsatma matni", () => {
   assert.strictEqual(korsatmaMatni("agar", { agar: "if" }), "**agar** — Rust'da `if`");
   assert.strictEqual(korsatmaMatni("x", { agar: "if" }), null);
 });
+
+test("loyihaIldizi: src/ ichidagi fayl loyihaga tegishli", () => {
+  const { loyihaIldizi } = require("../yordamchi");
+  const path = require("path").posix;
+  const bor = (f) => f === "/uy/sayt/Cargo.toml" || f === "/uy/Cargo.toml";
+  assert.equal(loyihaIldizi("/uy/sayt/src/asosiy.uzrs", bor, path), "/uy/sayt");
+  assert.equal(loyihaIldizi("/uy/sayt/src/sahifa/mod.uzrs", bor, path), "/uy/sayt");
+  // Cargo.toml bor, lekin fayl src/ da emas
+  assert.equal(loyihaIldizi("/uy/misollar/salom.uzrs", bor, path), null);
+  assert.equal(loyihaIldizi("/boshqa/a.uzrs", () => false, path), null);
+});

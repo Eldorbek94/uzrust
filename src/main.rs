@@ -1,3 +1,4 @@
+mod loyiha;
 mod lugat;
 mod talqin;
 mod tarjimon;
@@ -18,7 +19,13 @@ Foydalanish:
   uzrust qur     <fayl.uzrs>                    Bajariladigan fayl yaratadi
   uzrust tarjima <fayl.uzrs>                    Rust kodini ekranga chiqaradi
   uzrust teskari <fayl.rs>                      Rust kodini o'zbekchaga o'giradi
-  uzrust lugat                                  Barcha so'zlar ro'yxati";
+  uzrust lugat                                  Barcha so'zlar ro'yxati
+
+Cargo loyihalari (crates.io kutubxonalari bilan):
+  uzrust yangi <nom> [--sayt]                   Yangi loyiha (--sayt: axum veb-sayt namunasi)
+  uzrust ishga [--release] [-- argumentlar]     Loyihani kompilyatsiya qilib ishga tushiradi
+  uzrust qur   [--release]                      Loyihani kompilyatsiya qiladi
+  uzrust cargo <buyruq...>                      Istalgan cargo buyrug'i (add, test, check, ...)";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -72,6 +79,30 @@ fn main() {
         })),
         "tarjima" => print!("{}", tarjimon::ogir(&oqi(fayl_arg(&args)), &uz_rust)),
         "teskari" => print!("{}", tarjimon::ogir(&oqi(fayl_arg(&args)), &rust_uz)),
+        "yangi" | "new" => {
+            let nom = fayl_arg(&args);
+            loyiha::yangi(nom, args.iter().any(|a| a == "--sayt"));
+        }
+        "cargo" => {
+            let l = loyiha_tarjimasi(&uz_rust);
+            let qolgan: Vec<&str> = args.iter().skip(1).map(String::as_str).collect();
+            exit(l.cargo(&qolgan));
+        }
+        "qur" | "build" if loyiha_rejimi(&args) => {
+            let l = loyiha_tarjimasi(&uz_rust);
+            let mut c = vec!["build"];
+            c.extend(args.iter().skip(1).map(String::as_str));
+            exit(l.cargo(&c));
+        }
+        "ishga" | "run" if loyiha_rejimi(&args) => {
+            let l = loyiha_tarjimasi(&uz_rust);
+            let (cargo_args, dastur_args) = match args.iter().skip(1).position(|a| a == "--") {
+                Some(i) => (&args[1..i + 1], &args[i + 2..]),
+                None => (&args[1..], &args[args.len()..]),
+            };
+            let c: Vec<&str> = cargo_args.iter().map(String::as_str).collect();
+            exit(l.ishga(&c, dastur_args));
+        }
         "qur" | "build" => {
             let bin = qur(fayl_arg(&args), &uz_rust);
             println!("Tayyor: {}", bin.display());
@@ -92,6 +123,22 @@ fn main() {
             }
         }
     }
+}
+
+/// Fayl ko'rsatilmagan (yoki faqat `--release` kabi bayroqlar berilgan) bo'lsa — loyiha rejimi.
+fn loyiha_rejimi(args: &[String]) -> bool {
+    args.get(1).map_or(true, |a| a.starts_with('-'))
+}
+
+fn loyiha_tarjimasi(lugat: &HashMap<&str, &str>) -> loyiha::Loyiha {
+    let ildiz = loyiha::top().unwrap_or_else(|| {
+        eprintln!(
+            "xato: bu yerda uzrust loyihasi topilmadi (Cargo.toml va src/*.uzrs kerak).\n\
+             Yangi loyiha: uzrust yangi <nom>   Bitta fayl: uzrust ishga <fayl.uzrs>"
+        );
+        exit(2)
+    });
+    loyiha::tarjima(&ildiz, lugat)
 }
 
 /// Interpretator chuqur rekursiya uchun katta stekda ishlaydi.
@@ -156,7 +203,12 @@ fn qur(yol: &str, lugat: &HashMap<&str, &str>) -> PathBuf {
 
 /// Kompilyator xabarlarini o'zbekchalashtiradi va fayl yo'lini asl .uzrs ga almashtiradi.
 fn xabarni_ogir(xabar: &str, rs_yol: &str, asl_yol: &str) -> String {
-    let mut s = xabar.replace(rs_yol, asl_yol);
+    atamalar(&xabar.replace(rs_yol, asl_yol))
+}
+
+/// Kompilyator atamalarini o'zbekchaga o'giradi.
+pub fn atamalar(xabar: &str) -> String {
+    let mut s = xabar.to_string();
     for (en, uz) in [
         ("error[", "xato["),
         ("error:", "xato:"),

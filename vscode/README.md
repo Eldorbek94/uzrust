@@ -9,7 +9,7 @@
 - **Hover:** sichqonchani kalit so'z ustiga olib borsangiz, uning Rust'dagi nomi ko'rinadi (masalan, `agar` → `if`).
 - **Avtoto'ldirish va snippetlar:** `asosiy`, `funksiya`, `agar`, `har`, `moslash`, `tuzilma`, `amalga`, `test` va boshqalar.
 - **Buyruqlar:** muharrir tepasidagi ▶ tugmasi bilan yoki `Ctrl+Shift+P` orqali chaqiriladi.
-  - `uzrust: Talqin qilish` — interpretatorda ishga tushiradi (F5).
+  - `uzrust: Talqin qilish` — interpretatorda ishga tushiradi (F5). Fayl Cargo loyihasining `src/` papkasida bo'lsa, butun loyiha `uzrust ishga` bilan ishga tushiriladi.
   - `uzrust: Kompilyatsiya qilib ishga tushirish` — rustc orqali ishga tushiradi.
   - `uzrust: Rust'ga tarjima qilish` — Rust kodini yonida ko'rsatadi.
   - `uzrust: Muloqot (REPL)` — interaktiv rejimni ochadi.
@@ -25,7 +25,7 @@
 2. Kengaytmani `.vsix` faylidan o'rnating. VS Code'da Extensions panelini oching, `…` menyusidan **Install from VSIX…** ni tanlang. Yoki buyruq bilan o'rnating:
 
    ```bash
-   code --install-extension uzrust-0.1.0.vsix
+   code --install-extension uzrust-0.2.0.vsix
    ```
 
 3. `.vsix` faylini o'zingiz yig'ish uchun:

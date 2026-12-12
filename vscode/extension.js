@@ -1,7 +1,8 @@
 "use strict";
 const vscode = require("vscode");
 const cp = require("child_process");
-const { tekshirNatijasi, terminalBuyrugi, korsatmaMatni } = require("./yordamchi");
+const fs = require("fs");
+const { tekshirNatijasi, terminalBuyrugi, korsatmaMatni, loyihaIldizi } = require("./yordamchi");
 const lugat = require("./lugat.json");
 
 const TIL = "uzrust";
@@ -89,7 +90,17 @@ function terminaldaIshga(buyruq, fayl) {
 
 async function ishgaTushir(buyruq) {
   const fayl = await joriyFayl();
-  if (fayl) terminaldaIshga(buyruq, fayl);
+  if (!fayl) return;
+  // Cargo loyihasi ichidagi fayl: butun loyiha `uzrust ishga` bilan ishga tushiriladi
+  const ildiz = loyihaIldizi(fayl, (f) => fs.existsSync(f));
+  if (ildiz) {
+    const t = terminal();
+    t.show(true);
+    t.sendText(`cd "${ildiz.replace(/"/g, '\\"')}"`);
+    t.sendText(terminalBuyrugi(sozlama().yol, "ishga", null, process.platform === "win32"));
+    return;
+  }
+  terminaldaIshga(buyruq, fayl);
 }
 
 async function rustKodiniKorsat() {

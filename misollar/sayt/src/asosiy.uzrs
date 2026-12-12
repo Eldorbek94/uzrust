@@ -1,0 +1,50 @@
+// "Mehmonlar daftari" — uzrust'da yozilgan veb-sayt.
+// Ishga tushirish: uzrust ishga, keyin brauzerda http://127.0.0.1:3000
+
+modul malumot;
+modul sahifalar;
+
+ishlat axum::{
+    extract::{Form, State},
+    response::{Html, Redirect},
+    routing::{get, post},
+    Json, Router,
+};
+ishlat malumot::{Daftar, Xabar, YangiXabar};
+
+asinxron funksiya bosh_sahifa(State(daftar): State<Daftar>) -> Html<Satr> {
+    Html(sahifalar::bosh(&daftar.hammasi()))
+}
+
+asinxron funksiya haqida() -> Html<Satr> {
+    Html(sahifalar::haqida())
+}
+
+asinxron funksiya yozish(State(daftar): State<Daftar>, Form(yangi): Form<YangiXabar>) -> Redirect {
+    daftar.qosh(yangi);
+    Redirect::to("/")
+}
+
+// JSON API: GET /api/xabarlar
+asinxron funksiya api_xabarlar(State(daftar): State<Daftar>) -> Json<Vektor<Xabar>> {
+    Json(daftar.hammasi())
+}
+
+#[tokio::main]
+asinxron funksiya asosiy() {
+    deylik daftar = Daftar::yangi();
+    daftar.qosh(YangiXabar { ism: "uzrust".satrga(), matn: "Birinchi xabar — saytga xush kelibsiz!".satrga() });
+
+    deylik ilova = Router::yangi()
+        .route("/", get(bosh_sahifa))
+        .route("/haqida", get(haqida))
+        .route("/yoz", post(yozish))
+        .route("/api/xabarlar", get(api_xabarlar))
+        .with_state(daftar);
+
+    deylik port = std::env::var("PORT").unwrap_or("3000".satrga());
+    deylik manzil = shakl!("127.0.0.1:{port}");
+    deylik tinglovchi = tokio::net::TcpListener::bind(&manzil).kut.och();
+    yozln!("Sayt ishga tushdi: http://{manzil}");
+    axum::serve(tinglovchi, ilova).kut.och();
+}

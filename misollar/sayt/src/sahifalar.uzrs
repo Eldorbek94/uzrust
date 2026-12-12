@@ -1,0 +1,66 @@
+// HTML sahifalar.
+
+ishlat crate::malumot::Xabar;
+
+// Foydalanuvchi yozgan matndagi <, > va & belgilarini xavfsiz qiladi
+funksiya xavfsiz(matn: &str) -> Satr {
+    matn.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+}
+
+funksiya qolip(sarlavha: &str, ichki: &str) -> Satr {
+    shakl!(
+        r#"<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{sarlavha}</title>
+<style>
+  body {{ font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #1f2933; }}
+  nav a {{ margin-right: 12px; color: #1eb53a; }}
+  .xabar {{ border-left: 4px solid #0099b5; padding: 6px 12px; margin: 12px 0; background: #f5f8fa; }}
+  input, textarea {{ width: 100%; padding: 8px; margin: 4px 0 10px; box-sizing: border-box; font: inherit; }}
+  button {{ background: #0099b5; color: white; border: 0; padding: 10px 18px; border-radius: 4px; font: inherit; }}
+</style>
+</head>
+<body>
+<nav><a href="/">Bosh sahifa</a><a href="/haqida">Haqida</a><a href="/api/xabarlar">API</a></nav>
+{ichki}
+</body>
+</html>"#
+    )
+}
+
+ochiq funksiya bosh(xabarlar: &[Xabar]) -> Satr {
+    deylik ozgar royxat = Satr::yangi();
+    har x ichida xabarlar.takror().rev() {
+        royxat.push_str(&shakl!(
+            "<div class=\"xabar\"><b>#{} {}</b><p>{}</p></div>\n",
+            x.raqam,
+            xavfsiz(&x.ism),
+            xavfsiz(&x.matn)
+        ));
+    }
+    qolip(
+        "Mehmonlar daftari",
+        &shakl!(
+            r#"<h1>Mehmonlar daftari</h1>
+<form method="post" action="/yoz">
+  <label>Ismingiz <input name="ism" required maxlength="40"></label>
+  <label>Xabar <textarea name="matn" rows="3" required maxlength="500"></textarea></label>
+  <button>Yuborish</button>
+</form>
+<h2>Xabarlar ({})</h2>
+{royxat}"#,
+            xabarlar.uzunlik()
+        ),
+    )
+}
+
+ochiq funksiya haqida() -> Satr {
+    qolip(
+        "Haqida",
+        "<h1>Haqida</h1><p>Bu sayt <b>uzrust</b> — o'zbekcha kalit so'zli Rust tilida yozilgan. \
+         Server: axum va tokio.</p>",
+    )
+}

@@ -1,0 +1,45 @@
+// Saytning ma'lumotlari: xabarlar xotirada saqlanadi.
+
+ishlat serde::{Deserialize, Serialize};
+ishlat std::sync::{Arc, Mutex};
+
+#[derive(Clone, Serialize)]
+ochiq tuzilma Xabar {
+    ochiq raqam: usize,
+    ochiq ism: Satr,
+    ochiq matn: Satr,
+}
+
+// Formadan keladigan ma'lumot
+#[derive(Deserialize)]
+ochiq tuzilma YangiXabar {
+    ochiq ism: Satr,
+    ochiq matn: Satr,
+}
+
+// Bir nechta so'rov bir vaqtda ishlashi uchun Arc<Mutex<..>>
+#[derive(Clone)]
+ochiq tuzilma Daftar {
+    xabarlar: Arc<Mutex<Vektor<Xabar>>>,
+}
+
+amalga Daftar {
+    ochiq funksiya yangi() -> Ozi {
+        Daftar { xabarlar: Arc::yangi(Mutex::yangi(Vektor::yangi())) }
+    }
+
+    ochiq funksiya qosh(&ozi, yangi: YangiXabar) {
+        deylik ism = yangi.ism.trim();
+        deylik matn = yangi.matn.trim();
+        agar ism.bosh_mi() || matn.bosh_mi() {
+            qaytar;
+        }
+        deylik ozgar xabarlar = ozi.xabarlar.lock().och();
+        deylik raqam = xabarlar.uzunlik() + 1;
+        xabarlar.qosh(Xabar { raqam, ism: ism.satrga(), matn: matn.satrga() });
+    }
+
+    ochiq funksiya hammasi(&ozi) -> Vektor<Xabar> {
+        ozi.xabarlar.lock().och().nusxa()
+    }
+}

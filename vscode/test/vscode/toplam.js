@@ -16,7 +16,7 @@ async function shartniKut(f, ms = 15000) {
 }
 
 async function run() {
-  const yol = path.join(__dirname, "namuna", "xato.uzrs");
+  const yol = path.join(process.env.UZRUST_NAMUNA, "xato.uzrs");
   const hujjat = await vscode.workspace.openTextDocument(yol);
   const muharrir = await vscode.window.showTextDocument(hujjat);
   assert.strictEqual(hujjat.languageId, "uzrust", "til aniqlanmadi");

@@ -54,6 +54,38 @@ cargo install --git https://github.com/Eldorbek94/uzrust
 | `uzrust teskari fayl.rs` | Rust kodini o'zbekchaga o'giradi |
 | `uzrust lugat` | Barcha so'zlar ro'yxati |
 
+## Cargo loyihalari va veb-saytlar
+
+Bitta fayldan kattaroq dasturlar uchun uzrust Cargo bilan ishlaydi. Unda crates.io'dagi istalgan
+kutubxona ishlatiladi: axum, tokio, serde, rand va boshqalar.
+
+```bash
+uzrust yangi mening_saytim --sayt   # --sayt: axum veb-sayt namunasi bilan
+cd mening_saytim
+uzrust ishga                        # brauzerda: http://127.0.0.1:3000
+```
+
+| Buyruq | Vazifasi |
+|---|---|
+| `uzrust yangi <nom> [--sayt]` | Yangi loyiha yaratadi |
+| `uzrust ishga [--release] [-- argumentlar]` | Loyihani kompilyatsiya qilib ishga tushiradi |
+| `uzrust qur [--release]` | Loyihani kompilyatsiya qiladi |
+| `uzrust cargo <buyruq...>` | Istalgan cargo buyrug'i: `uzrust cargo add serde`, `uzrust cargo test` |
+
+Qanday ishlaydi:
+- `src/` dagi har bir `.uzrs` fayl `.uzrust/src/` ga Rust bo'lib tarjima qilinadi.
+- `src/asosiy.uzrs` `main.rs` ga aylanadi, `src/kutubxona.uzrs` esa `lib.rs` ga.
+- `Cargo.toml` dagi `[[bin]] path` o'sha `main.rs` ni ko'rsatadi.
+- `modul nom;` oddiy Rust'dagidek `src/nom.uzrs` yoki `src/nom/mod.uzrs` faylini ulaydi.
+- Boshqa fayllar `.uzrust/src/` ga o'zgarishsiz ko'chiriladi: HTML shablonlar, `.rs` fayllar.
+- Kompilyator xatolari asl `.uzrs` fayl va qatorni ko'rsatadi.
+
+To'liq namuna: [misollar/sayt](misollar/sayt). Bu axum'da yozilgan "Mehmonlar daftari" sayti: bir nechta sahifa, forma va JSON API (`/api/xabarlar`).
+
+```bash
+cd misollar/sayt && uzrust ishga
+```
+
 ## VS Code kengaytmasi
 
 `vscode/` papkasida VS Code uchun kengaytma bor. U quyidagilarni beradi:
@@ -71,7 +103,7 @@ cd vscode && npm install && npx vsce package
 ```
 
 ```bash
-code --install-extension uzrust-0.1.0.vsix
+code --install-extension uzrust-0.2.0.vsix
 ```
 
 Batafsil: [vscode/README.md](vscode/README.md).

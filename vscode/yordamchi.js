@@ -23,6 +23,24 @@ function terminalBuyrugi(dastur, buyruq, fayl, windows) {
   return fayl ? `${boshi}${d} ${buyruq} ${q(fayl)}` : `${boshi}${d} ${buyruq}`;
 }
 
+/**
+ * Fayl uzrust Cargo loyihasi ichidami? Yuqoriga qarab `Cargo.toml` qidiradi va fayl
+ * o'sha papkadagi `src/` ichida bo'lsa, loyiha ildizini qaytaradi, aks holda null.
+ * `faylBormi` — sinash uchun almashtirsa bo'ladigan funksiya.
+ */
+function loyihaIldizi(fayl, faylBormi, yol = require("path")) {
+  let papka = yol.dirname(fayl);
+  for (;;) {
+    if (faylBormi(yol.join(papka, "Cargo.toml"))) {
+      const nisbiy = yol.relative(yol.join(papka, "src"), fayl);
+      return nisbiy && !nisbiy.startsWith("..") && !yol.isAbsolute(nisbiy) ? papka : null;
+    }
+    const ota = yol.dirname(papka);
+    if (ota === papka) return null;
+    papka = ota;
+  }
+}
+
 /** Ko'rsatma (hover) matni. */
 function korsatmaMatni(soz, lugat) {
   const rust = lugat[soz];
@@ -30,4 +48,4 @@ function korsatmaMatni(soz, lugat) {
   return `**${soz}** — Rust'da \`${rust}\``;
 }
 
-module.exports = { tekshirNatijasi, terminalBuyrugi, korsatmaMatni };
+module.exports = { tekshirNatijasi, terminalBuyrugi, korsatmaMatni, loyihaIldizi };
