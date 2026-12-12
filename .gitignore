@@ -1,2 +1,5 @@
 /target
 .uzrust/
+vscode/node_modules/
+vscode/.vscode-test/
+*.vsix

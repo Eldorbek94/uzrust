@@ -49,9 +49,32 @@ cargo install --git https://github.com/Eldorbek94/uzrust
 | `uzrust muloqot` | Interaktiv rejim: kod yozib, natijani darrov ko'rish |
 | `uzrust ishga fayl.uzrs` | Rust bilan kompilyatsiya qilib ishga tushiradi |
 | `uzrust qur fayl.uzrs` | Bajariladigan fayl yaratadi (`.uzrust/` papkasida) |
+| `uzrust tekshir fayl.uzrs` | Kodni ishga tushirmasdan sintaksis xatolarini qidiradi |
 | `uzrust tarjima fayl.uzrs` | Hosil bo'lgan Rust kodini ko'rsatadi |
 | `uzrust teskari fayl.rs` | Rust kodini o'zbekchaga o'giradi |
 | `uzrust lugat` | Barcha so'zlar ro'yxati |
+
+## VS Code kengaytmasi
+
+`vscode/` papkasida VS Code uchun kengaytma bor. U quyidagilarni beradi:
+
+- rang berish;
+- yozish paytida xatolarni qizil chiziq bilan ko'rsatish;
+- kalit so'z ustiga borganda uning Rust'dagi nomini ko'rsatish;
+- avtoto'ldirish va snippetlar;
+- ▶ tugmasi (F5) bilan ishga tushirish.
+
+O'rnatish:
+
+```bash
+cd vscode && npm install && npx vsce package
+```
+
+```bash
+code --install-extension uzrust-0.1.0.vsix
+```
+
+Batafsil: [vscode/README.md](vscode/README.md).
 
 ## Qoidalar
 
@@ -107,6 +130,12 @@ cargo test
 `tests/dasturlar/` va `misollar/` dagi har bir `.uzrs` dastur interpretatorda
 ishga tushiriladi. Natija haqiqiy Rust kompilyatori bergan natija bilan
 (`.kutilgan` fayl) solishtiriladi.
+
+Kengaytma testlari:
+
+```bash
+cd vscode && npm test
+```
 
 ## Lug'at
 

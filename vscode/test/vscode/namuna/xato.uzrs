@@ -1,0 +1,6 @@
+funksiya asosiy() {
+    deylik x = 5;
+    agar x > 3 {
+        yozln!("{}", x);
+    }
+}

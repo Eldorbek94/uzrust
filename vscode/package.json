@@ -1,0 +1,157 @@
+{
+  "name": "uzrust",
+  "displayName": "uzrust — o'zbekcha Rust",
+  "description": "uzrust (.uzrs) tili uchun rang berish, xatolarni ko'rsatish, snippetlar va ishga tushirish",
+  "version": "0.1.0",
+  "publisher": "Eldorbek94",
+  "license": "MIT",
+  "icon": "rasmlar/ikonka.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Eldorbek94/uzrust"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "uzbek",
+    "o'zbek",
+    "rust",
+    "uzrust",
+    "dasturlash"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "uzrust",
+        "aliases": [
+          "uzrust",
+          "O'zbekcha Rust"
+        ],
+        "extensions": [
+          ".uzrs"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./rasmlar/fayl.svg",
+          "dark": "./rasmlar/fayl.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "uzrust",
+        "scopeName": "source.uzrust",
+        "path": "./syntaxes/uzrust.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "uzrust",
+        "path": "./snippets/uzrust.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "uzrust.talqin",
+        "title": "Ishga tushirish (interpretator)",
+        "category": "uzrust",
+        "icon": "$(play)"
+      },
+      {
+        "command": "uzrust.ishga",
+        "title": "Rust bilan kompilyatsiya qilib ishga tushirish",
+        "category": "uzrust",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "uzrust.tarjima",
+        "title": "Rust kodini ko'rsatish",
+        "category": "uzrust"
+      },
+      {
+        "command": "uzrust.muloqot",
+        "title": "Muloqot rejimini ochish",
+        "category": "uzrust"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "uzrust.talqin",
+          "when": "editorLangId == uzrust",
+          "group": "navigation@1"
+        },
+        {
+          "command": "uzrust.ishga",
+          "when": "editorLangId == uzrust",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "uzrust.talqin",
+          "when": "editorLangId == uzrust",
+          "group": "uzrust@1"
+        },
+        {
+          "command": "uzrust.tarjima",
+          "when": "editorLangId == uzrust",
+          "group": "uzrust@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "uzrust.talqin",
+          "when": "editorLangId == uzrust"
+        },
+        {
+          "command": "uzrust.ishga",
+          "when": "editorLangId == uzrust"
+        },
+        {
+          "command": "uzrust.tarjima",
+          "when": "editorLangId == uzrust"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "uzrust.talqin",
+        "key": "f5",
+        "when": "editorLangId == uzrust && !inDebugMode"
+      }
+    ],
+    "configuration": {
+      "title": "uzrust",
+      "properties": {
+        "uzrust.yol": {
+          "type": "string",
+          "default": "uzrust",
+          "description": "`uzrust` dasturining yo'li. PATH da bo'lsa, o'zgartirish shart emas."
+        },
+        "uzrust.tekshirish": {
+          "type": "boolean",
+          "default": true,
+          "description": "Yozish davomida sintaksis xatolarini qizil chiziq bilan ko'rsatish."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "lugat": "node scripts/lugatdan.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.9.2",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  }
+}

@@ -13,6 +13,7 @@ uzrust — o'zbekcha kalit so'zli Rust
 Foydalanish:
   uzrust talqin  <fayl.uzrs>                    Interpretator bilan ishga tushiradi (Rust shart emas)
   uzrust muloqot                                Interaktiv rejim (kod yozib, darrov natija ko'rish)
+  uzrust tekshir <fayl.uzrs | -> [--qisqa]      Ishga tushirmasdan sintaksis xatolarini tekshiradi
   uzrust ishga   <fayl.uzrs> [-- argumentlar]   Rust bilan kompilyatsiya qilib ishga tushiradi
   uzrust qur     <fayl.uzrs>                    Bajariladigan fayl yaratadi
   uzrust tarjima <fayl.uzrs>                    Rust kodini ekranga chiqaradi
@@ -37,6 +38,33 @@ fn main() {
             let yol = fayl_arg(&args).to_string();
             let manba = oqi(&yol);
             exit(katta_stekda(move || talqin::ishga_tushir(&manba, &yol)));
+        }
+        "tekshir" | "check" => {
+            let yol = fayl_arg(&args);
+            let manba = if yol == "-" {
+                let mut s = String::new();
+                std::io::Read::read_to_string(&mut std::io::stdin(), &mut s).expect("xato: kiritishni o'qib bo'lmadi");
+                s
+            } else {
+                oqi(yol)
+            };
+            let qisqa = args.iter().any(|a| a == "--qisqa");
+            match talqin::tekshir(&manba) {
+                Ok(()) => {
+                    if !qisqa {
+                        println!("Xato topilmadi.");
+                    }
+                }
+                Err(x) => {
+                    if qisqa {
+                        // VS Code kengaytmasi uchun: qator<TAB>xabar
+                        println!("{}\t{}", x.qator, x.xabar);
+                    } else {
+                        eprint!("{}", talqin::xato_matni(&x, &manba, yol));
+                    }
+                    exit(1);
+                }
+            }
         }
         "muloqot" | "repl" => exit(katta_stekda(|| {
             talqin::muloqot();

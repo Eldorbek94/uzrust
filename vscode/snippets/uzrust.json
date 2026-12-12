@@ -1,0 +1,107 @@
+{
+  "Asosiy funksiya": {
+    "prefix": "asosiy",
+    "body": ["funksiya asosiy() {", "\t$0", "}"],
+    "description": "Dastur boshlanadigan funksiya"
+  },
+  "Funksiya": {
+    "prefix": "funksiya",
+    "body": ["funksiya ${1:nomi}(${2:x}: ${3:i32}) -> ${4:i32} {", "\t$0", "}"],
+    "description": "Yangi funksiya"
+  },
+  "O'zgaruvchi": {
+    "prefix": "deylik",
+    "body": ["deylik ${1:nom} = ${2:qiymat};"],
+    "description": "O'zgaruvchi e'lon qilish"
+  },
+  "O'zgaruvchan o'zgaruvchi": {
+    "prefix": "deylikoz",
+    "body": ["deylik ozgar ${1:nom} = ${2:qiymat};"],
+    "description": "O'zgartirish mumkin bo'lgan o'zgaruvchi"
+  },
+  "Chiqarish": {
+    "prefix": "yozln",
+    "body": ["yozln!(\"${1:{\\}}\", ${2:qiymat});"],
+    "description": "Ekranga chiqarish"
+  },
+  "Agar": {
+    "prefix": "agar",
+    "body": ["agar ${1:shart} {", "\t$0", "}"],
+    "description": "Shart"
+  },
+  "Agar-aks": {
+    "prefix": "agaraks",
+    "body": ["agar ${1:shart} {", "\t$2", "} aks {", "\t$0", "}"],
+    "description": "Shart va aks holda"
+  },
+  "Har (for)": {
+    "prefix": "har",
+    "body": ["har ${1:i} ichida ${2:0..10} {", "\t$0", "}"],
+    "description": "Takrorlash"
+  },
+  "Toki (while)": {
+    "prefix": "toki",
+    "body": ["toki ${1:shart} {", "\t$0", "}"],
+    "description": "Shart bajarilguncha takrorlash"
+  },
+  "Moslash (match)": {
+    "prefix": "moslash",
+    "body": ["moslash ${1:qiymat} {", "\t${2:naqsh} => ${3:ifoda},", "\t_ => ${0:ifoda},", "}"],
+    "description": "Naqsh bo'yicha tanlash"
+  },
+  "Tuzilma (struct)": {
+    "prefix": "tuzilma",
+    "body": ["#[derive(Debug, Clone)]", "tuzilma ${1:Nomi} {", "\t${2:maydon}: ${3:i32},", "}"],
+    "description": "Yangi tuzilma"
+  },
+  "Tanlov (enum)": {
+    "prefix": "tanlov",
+    "body": ["#[derive(Debug)]", "tanlov ${1:Nomi} {", "\t${2:Birinchi},", "\t${3:Ikkinchi},", "}"],
+    "description": "Yangi tanlov"
+  },
+  "Amalga (impl)": {
+    "prefix": "amalga",
+    "body": [
+      "amalga ${1:Nomi} {",
+      "\tfunksiya yangi(${2}) -> Ozi {",
+      "\t\tOzi { $3 }",
+      "\t}",
+      "",
+      "\tfunksiya ${4:metod}(&ozi) {",
+      "\t\t$0",
+      "\t}",
+      "}"
+    ],
+    "description": "Tuzilma uchun metodlar"
+  },
+  "Xislat (trait)": {
+    "prefix": "xislat",
+    "body": ["xislat ${1:Nomi} {", "\tfunksiya ${2:metod}(&ozi) -> ${3:Satr};", "}"],
+    "description": "Yangi xislat"
+  },
+  "Display": {
+    "prefix": "display",
+    "body": [
+      "amalga std::fmt::Display uchun ${1:Nomi} {",
+      "\tfunksiya fmt(&ozi, f: &ozgar std::fmt::Formatter) -> std::fmt::Result {",
+      "\t\twrite!(f, \"${2:{\\}}\", ${0:ozi.maydon})",
+      "\t}",
+      "}"
+    ],
+    "description": "{} bilan chiqarish uchun Display"
+  },
+  "Klaviaturadan o'qish": {
+    "prefix": "oqish",
+    "body": [
+      "deylik ozgar ${1:matn} = Satr::yangi();",
+      "std::io::stdin().read_line(&ozgar ${1:matn}).och();",
+      "deylik ${2:son}: ${3:i32} = ${1:matn}.trim().parse().och();"
+    ],
+    "description": "Foydalanuvchidan qator o'qish"
+  },
+  "Test": {
+    "prefix": "test",
+    "body": ["#[test]", "funksiya ${1:sinov}() {", "\ttasdiq_teng!(${2:chap}, ${3:ong});", "}"],
+    "description": "Test funksiyasi"
+  }
+}

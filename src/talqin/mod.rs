@@ -52,6 +52,13 @@ fn yukla(manba: &str) -> Result<Interp, Xato> {
     Ok(i)
 }
 
+/// Kodni ishga tushirmasdan faqat sintaksisini tekshiradi.
+pub fn tekshir(manba: &str) -> Result<(), Xato> {
+    let tokenlar = lekser::tokenla(&rust_kodi(manba))?;
+    parser::Parser::yangi(tokenlar).dastur()?;
+    Ok(())
+}
+
 pub fn xato_matni(x: &Xato, manba: &str, fayl: &str) -> String {
     let sarlavha = if x.vahima { "vahima" } else { "xato" };
     let mut s = format!("{sarlavha}: {}\n", x.xabar);
