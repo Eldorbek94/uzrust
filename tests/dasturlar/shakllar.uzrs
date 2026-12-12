@@ -1,0 +1,87 @@
+ishlat std::fmt;
+
+xislat Shakl {
+    funksiya yuza(&ozi) -> f64;
+    funksiya nomi(&ozi) -> Satr;
+    funksiya tavsif(&ozi) -> Satr {
+        shakl!("{} (yuzasi {:.2})", ozi.nomi(), ozi.yuza())
+    }
+}
+
+tuzilma Doira {
+    r: f64,
+}
+
+tuzilma Tortburchak {
+    eni: f64,
+    boyi: f64,
+}
+
+amalga Shakl uchun Doira {
+    funksiya yuza(&ozi) -> f64 {
+        std::f64::consts::PI * ozi.r * ozi.r
+    }
+    funksiya nomi(&ozi) -> Satr {
+        Satr::dan("Doira")
+    }
+}
+
+amalga Shakl uchun Tortburchak {
+    funksiya yuza(&ozi) -> f64 {
+        ozi.eni * ozi.boyi
+    }
+    funksiya nomi(&ozi) -> Satr {
+        "To'rtburchak".satrga()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+tuzilma Nuqta {
+    x: i32,
+    y: i32,
+}
+
+amalga fmt::Display uchun Nuqta {
+    funksiya fmt(&ozi, f: &ozgar fmt::Formatter) -> fmt::Result {
+        write!(f, "({}, {})", ozi.x, ozi.y)
+    }
+}
+
+amalga std::ops::Add uchun Nuqta {
+    tur Output = Nuqta;
+    funksiya add(ozi, b: Nuqta) -> Nuqta {
+        Nuqta { x: ozi.x + b.x, y: ozi.y + b.y }
+    }
+}
+
+funksiya eng_katta(shakllar: &[Quti<dinamik Shakl>]) -> &dinamik Shakl {
+    deylik ozgar eng = &shakllar[0];
+    har s ichida shakllar {
+        agar s.yuza() > eng.yuza() {
+            eng = s;
+        }
+    }
+    eng.as_ref()
+}
+
+funksiya asosiy() {
+    deylik shakllar: Vektor<Quti<dinamik Shakl>> = vektor![
+        Quti::yangi(Doira { r: 1.5 }),
+        Quti::yangi(Tortburchak { eni: 3.0, boyi: 4.0 }),
+        Quti::yangi(Doira { r: 0.5 }),
+    ];
+    har s ichida &shakllar {
+        yozln!("{}", s.tavsif());
+    }
+    deylik jami: f64 = shakllar.takror().map(|s| s.yuza()).yigindi();
+    yozln!("Jami yuza: {:.3}", jami);
+    yozln!("Eng kattasi: {}", eng_katta(&shakllar).nomi());
+
+    deylik a = Nuqta { x: 1, y: 2 };
+    deylik ozgar b = a;
+    b.x = 10;
+    yozln!("a = {}, b = {}, a+b = {}", a, b, a + b);
+    yozln!("{:?}", a);
+    yozln!("{:#?}", b);
+    yozln!("teng: {}", a == Nuqta { x: 1, y: 2 });
+}

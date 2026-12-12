@@ -1,18 +1,34 @@
 # uzrust — o'zbekcha Rust
 
-Rust bilan bir xil til, faqat kalit so'zlari o'zbekcha. `.uzrs` fayl Rust'ga
-o'giriladi va haqiqiy `rustc` kompilyatori bilan kompilyatsiya qilinadi.
-Shuning uchun Rust'ning xotira xavfsizligi, tezligi va standart kutubxonasi
-to'liq saqlanadi.
+Rust bilan bir xil til, faqat kalit so'zlari o'zbekcha. `.uzrs` faylni ikki
+xil usulda ishga tushirish mumkin:
+
+1. **Interpretator** (`uzrust talqin`) — kodni bevosita bajaradi. Rust
+   kompilyatori kerak emas, darrov ishga tushadi. O'rganish uchun qulay.
+2. **Kompilyator** (`uzrust ishga`) — kodni Rust'ga o'girib, haqiqiy `rustc`
+   bilan kompilyatsiya qiladi. Rust'ning hamma imkoniyati, tezligi va
+   kutubxonalari bilan.
+
+Ikkala rejim bir xil natija beradi: buni avtomatik testlar tekshiradi.
 
 ```
+tuzilma Talaba {
+    ism: Satr,
+    ball: u32,
+}
+
 funksiya asosiy() {
-    deylik ozgar sonlar = Vektor::yangi();
-    har i ichida 1..=5 {
-        sonlar.qosh(i * i);
-    }
-    agar !sonlar.bosh_mi() {
-        yozln!("Kvadratlar: {:?}", sonlar);
+    deylik ozgar royxat = Vektor::yangi();
+    royxat.qosh(Talaba { ism: Satr::dan("Aziz"), ball: 92 });
+    royxat.qosh(Talaba { ism: Satr::dan("Malika"), ball: 78 });
+
+    har t ichida &royxat {
+        deylik baho = moslash t.ball {
+            86..=100 => "a'lo",
+            71..=85 => "yaxshi",
+            _ => "qoniqarli",
+        };
+        yozln!("{}: {}", t.ism, baho);
     }
 }
 ```
@@ -29,7 +45,9 @@ cargo install --git https://github.com/Eldorbek94/uzrust
 
 | Buyruq | Vazifasi |
 |---|---|
-| `uzrust ishga fayl.uzrs` | Kompilyatsiya qilib ishga tushiradi |
+| `uzrust talqin fayl.uzrs` | Interpretator bilan ishga tushiradi (rustc shart emas) |
+| `uzrust muloqot` | Interaktiv rejim: kod yozib, natijani darrov ko'rish |
+| `uzrust ishga fayl.uzrs` | Rust bilan kompilyatsiya qilib ishga tushiradi |
 | `uzrust qur fayl.uzrs` | Bajariladigan fayl yaratadi (`.uzrust/` papkasida) |
 | `uzrust tarjima fayl.uzrs` | Hosil bo'lgan Rust kodini ko'rsatadi |
 | `uzrust teskari fayl.rs` | Rust kodini o'zbekchaga o'giradi |
@@ -44,7 +62,51 @@ cargo install --git https://github.com/Eldorbek94/uzrust
 - Lug'atdagi so'zlar band. O'zgaruvchiga shunday nom bermoqchi bo'lsangiz,
   `r#` qo'shing: `deylik r#tur = 5;`.
 - Asl inglizcha Rust so'zlari ham ishlayveradi, ikkalasini aralashtirsa bo'ladi.
-- Kompilyator xatolarida qator raqami asl `.uzrs` faylga mos keladi.
+- Xato xabarlarida qator raqami asl `.uzrs` faylga mos keladi.
+
+## Interpretator nimalarni biladi
+
+- O'zgaruvchilar, `ozgar`, soyalash (shadowing), bloklar ifoda sifatida
+- `agar` / `aks`, `agar deylik`, `toki`, `toki deylik`, `tsikl`, `har ... ichida`,
+  yorliqli `toxta 'tashqi`, `toxta qiymat`
+- `moslash`: literallar, oraliqlar, `|`, shartlar (`agar`), kortejlar, bo'laklar
+  (`[birinchi, .., oxirgi]`), tuzilma va tanlov naqshlari, `@`
+- `tuzilma` (oddiy, kortej, birlik), `tanlov` (ma'lumotli variantlar bilan),
+  `amalga`, `xislat` (standart metodlar bilan), `amalga X uchun Y`
+- `fmt::Display` va `Debug`, operatorlarni qayta yuklash (`Add`, `Sub`, `Neg` ...)
+- Funksiyalar, generiklar, yopilmalar (closure), `kochir`, funksiyani qiymat sifatida uzatish
+- `Ixtiyoriy`, `Natija`, `?` operatori, `och()`, `expect()`, `map()`, `and_then()` ...
+- `Vektor`, `Satr`, `Lugat` (HashMap), `BTreeMap`, `HashSet`, `BTreeSet`
+  va ularning ko'p ishlatiladigan metodlari
+- Takrorlovchilar: `map`, `filter`, `fold`, `zip`, `enumerate`, `rev`, `sum`,
+  `max_by_key`, `partition`, `windows`, `yig()` ...
+- `yozln!`, `shakl!`, `write!`, `vahima!`, `tasdiq!`, `vektor!`, `matches!` va
+  formatlash (`{:>8}`, `{:.2}`, `{:?}`, `{:#?}`, `{:x}`, `{nom}`)
+- `doimiy`, `statik`, `modul`, klaviaturadan o'qish (`io::stdin().read_line`)
+
+## Interpretator cheklovlari
+
+To'liq Rust kerak bo'lsa, `uzrust ishga` dan foydalaning. Interpretatorda:
+
+- Turlar tekshirilmaydi (bu ishni kompilyator qiladi). Xato dastur
+  interpretatorda ishlab, kompilyatorda xato berishi mumkin.
+- Barcha butun sonlar 64-bitli: `i32` chegarasidan oshish sezilmaydi.
+- `Lugat` (HashMap) elementlari qo'shilgan tartibda aylanadi. Rust'da bu
+  tartib tasodifiy, shuning uchun tartib muhim bo'lsa `BTreeMap` ishlating.
+- Tashqi kutubxonalar (crate'lar), iplar (thread), fayllar bilan ishlash,
+  `Rc<RefCell<..>>` ning to'liq semantikasi qo'llab-quvvatlanmaydi.
+- Tezlik: oddiy o'quv dasturlari uchun yetarli, lekin og'ir hisob-kitoblarda
+  kompilyatsiya qilingan dasturdan ancha sekin.
+
+## Testlar
+
+```bash
+cargo test
+```
+
+`tests/dasturlar/` va `misollar/` dagi har bir `.uzrs` dastur interpretatorda
+ishga tushiriladi. Natija haqiqiy Rust kompilyatori bergan natija bilan
+(`.kutilgan` fayl) solishtiriladi.
 
 ## Lug'at
 
@@ -60,6 +122,7 @@ cargo install --git https://github.com/Eldorbek94/uzrust
 | `toki` | `while` |
 | `har` | `for` |
 | `ichida` | `in` |
+| `uchun` | `for` |
 | `tsikl` | `loop` |
 | `toxta` | `break` |
 | `davom` | `continue` |

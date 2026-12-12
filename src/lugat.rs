@@ -14,6 +14,7 @@ pub const LUGAT: &[(&str, &str)] = &[
     ("toki", "while"),
     ("har", "for"),
     ("ichida", "in"),
+    ("uchun", "for"), // amalga Xislat uchun Tur
     ("tsikl", "loop"),
     ("toxta", "break"),
     ("davom", "continue"),

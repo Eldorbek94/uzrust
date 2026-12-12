@@ -1,0 +1,116 @@
+ishlat std::collections::{HashMap, HashSet, BTreeMap};
+
+funksiya fib(n: u64) -> u64 {
+    agar n < 2 { n } aks { fib(n - 1) + fib(n - 2) }
+}
+
+funksiya tub_sonlar(n: usize) -> Vektor<usize> {
+    deylik ozgar elak = vektor![rost; n + 1];
+    elak[0] = yolgon;
+    elak[1] = yolgon;
+    deylik ozgar i = 2;
+    toki i * i <= n {
+        agar elak[i] {
+            deylik ozgar j = i * i;
+            toki j <= n {
+                elak[j] = yolgon;
+                j += i;
+            }
+        }
+        i += 1;
+    }
+    (0..=n).filter(|&k| elak[k]).yig()
+}
+
+funksiya tez_saralash(v: &ozgar Vektor<i32>) {
+    agar v.uzunlik() <= 1 {
+        qaytar;
+    }
+    deylik tayanch = v[v.uzunlik() / 2];
+    deylik ozgar kichik: Vektor<i32> = v.takror().filter(|&&x| x < tayanch).cloned().yig();
+    deylik teng_: Vektor<i32> = v.takror().filter(|&&x| x == tayanch).cloned().yig();
+    deylik ozgar katta: Vektor<i32> = v.takror().filter(|&&x| x > tayanch).cloned().yig();
+    tez_saralash(&ozgar kichik);
+    tez_saralash(&ozgar katta);
+    v.clear();
+    v.extend(kichik);
+    v.extend(teng_);
+    v.extend(katta);
+}
+
+funksiya ikkilik_qidiruv(v: &[i32], maqsad: i32) -> Ixtiyoriy<usize> {
+    deylik (ozgar past, ozgar baland) = (0usize, v.uzunlik());
+    toki past < baland {
+        deylik orta = past + (baland - past) / 2;
+        moslash v[orta].cmp(&maqsad) {
+            std::cmp::Ordering::Equal => qaytar Bor(orta),
+            std::cmp::Ordering::Less => past = orta + 1,
+            std::cmp::Ordering::Greater => baland = orta,
+        }
+    }
+    Yoq
+}
+
+funksiya sozlarni_sana(matn: &str) -> BTreeMap<Satr, usize> {
+    deylik ozgar m = BTreeMap::yangi();
+    har soz ichida matn.split_whitespace() {
+        deylik s = soz.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase();
+        agar !s.bosh_mi() {
+            *m.entry(s).or_insert(0) += 1;
+        }
+    }
+    m
+}
+
+funksiya asosiy() {
+    deylik f: Vektor<u64> = (0..15).map(fib).yig();
+    yozln!("fib: {:?}", f);
+    yozln!("tub: {:?}", tub_sonlar(50));
+
+    deylik ozgar v = vektor![38, 27, 43, 3, 9, 82, 10, 3];
+    tez_saralash(&ozgar v);
+    yozln!("saralangan: {:?}", v);
+    yozln!("43 qayerda: {:?}", ikkilik_qidiruv(&v, 43));
+    yozln!("44 qayerda: {:?}", ikkilik_qidiruv(&v, 44));
+
+    deylik sanoq = sozlarni_sana("Olma, nok va olma. Nok! Uzum va olma");
+    har (soz, n) ichida &sanoq {
+        yozln!("{soz:>6}: {}", "*".repeat(*n));
+    }
+
+    deylik ozgar korilgan = HashSet::yangi();
+    deylik takrorlar: Vektor<i32> = vektor![1, 2, 3, 2, 4, 1, 5]
+        .into_iter()
+        .filter(|x| !korilgan.kiritish(*x))
+        .yig();
+    yozln!("takrorlanganlar: {:?}", takrorlar);
+
+    deylik ozgar baholar: HashMap<&str, Vektor<u32>> = HashMap::yangi();
+    baholar.entry("Ali").or_insert_with(Vektor::yangi).qosh(5);
+    baholar.entry("Ali").or_default().qosh(4);
+    baholar.entry("Vali").or_default().qosh(3);
+    deylik ozgar ismlar: Vektor<_> = baholar.keys().cloned().yig();
+    ismlar.sort();
+    har ism ichida ismlar {
+        deylik b = &baholar[ism];
+        deylik ortacha = b.takror().yigindi::<u32>() sifatida f64 / b.uzunlik() sifatida f64;
+        yozln!("{ism}: {:?} -> {ortacha:.1}", b);
+    }
+
+    deylik matritsa = vektor![vektor![1, 2, 3], vektor![4, 5, 6]];
+    deylik transpoz: Vektor<Vektor<i32>> = (0..3).map(|j| matritsa.takror().map(|q| q[j]).yig()).yig();
+    yozln!("{:?}", transpoz);
+
+    deylik sozlar = vektor!["salom", "dunyo", "rust"];
+    deylik katta: Vektor<Satr> = sozlar.takror().map(|s| s.to_uppercase()).yig();
+    yozln!("{}", katta.join("-"));
+    deylik teskari: Satr = "uzrust".chars().rev().yig();
+    yozln!("{teskari}");
+    deylik (juft, toq): (Vektor<i32>, Vektor<i32>) = (1..=10).partition(|x| x % 2 == 0);
+    yozln!("juft={:?} toq={:?}", juft, toq);
+    yozln!("max={:?} min={:?}", v.takror().max(), v.takror().min());
+    yozln!("{:?}", v.takror().enumerate().filter(|(i, _)| i % 3 == 0).map(|(_, x)| x * 10).yig::<Vektor<_>>());
+    yozln!("{:?}", v.windows(2).map(|w| w[1] - w[0]).yig::<Vektor<i32>>());
+    yozln!("{:?}", "a,b,,c".split(',').yig::<Vektor<&str>>());
+    yozln!("[{:^9}] [{:<5}] [{:>5}] [{:05}] [{:+}] [{:x}] [{:#b}]", "orta", 1, 2, 42, 7, 255, 5);
+}

@@ -1,0 +1,12 @@
+Doira (yuzasi 7.07)
+To'rtburchak (yuzasi 12.00)
+Doira (yuzasi 0.79)
+Jami yuza: 19.854
+Eng kattasi: To'rtburchak
+a = (1, 2), b = (10, 2), a+b = (11, 4)
+Nuqta { x: 1, y: 2 }
+Nuqta {
+    x: 10,
+    y: 2,
+}
+teng: true

@@ -1,0 +1,138 @@
+ishlat std::collections::HashMap;
+
+doimiy MAKS: usize = 3;
+statik SALOM: &str = "Assalomu alaykum";
+
+modul geometriya {
+    ochiq funksiya masofa(a: (f64, f64), b: (f64, f64)) -> f64 {
+        ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt()
+    }
+}
+
+funksiya eng_kattasi<T: PartialOrd + Copy>(royxat: &[T]) -> T {
+    deylik ozgar eng = royxat[0];
+    har &x ichida royxat {
+        agar x > eng {
+            eng = x;
+        }
+    }
+    eng
+}
+
+#[derive(Debug)]
+tuzilma Toplam<T> {
+    elementlar: Vektor<T>,
+}
+
+amalga<T: std::fmt::Debug + PartialEq> Toplam<T> {
+    funksiya yangi() -> Ozi {
+        Toplam { elementlar: Vektor::yangi() }
+    }
+    funksiya qosh(&ozgar ozi, x: T) -> bool {
+        agar ozi.elementlar.bormi(&x) {
+            yolgon
+        } aks {
+            ozi.elementlar.qosh(x);
+            rost
+        }
+    }
+}
+
+#[derive(Debug)]
+tanlov Royxat {
+    Tugun(i32, Quti<Royxat>),
+    Bosh,
+}
+
+ishlat Royxat::{Bosh, Tugun};
+
+funksiya yigindi(r: &Royxat) -> i32 {
+    moslash r {
+        Tugun(x, keyingi) => x + yigindi(keyingi),
+        Bosh => 0,
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+tanlov Rang {
+    Qizil,
+    Yashil,
+    Kok,
+}
+
+amalga Rang {
+    funksiya hammasi() -> [Rang; 3] {
+        [Rang::Qizil, Rang::Yashil, Rang::Kok]
+    }
+}
+
+funksiya qoshuvchi(n: i32) -> impl Fn(i32) -> i32 {
+    kochir |x| x + n
+}
+
+funksiya qollash<F: Fn(i32) -> i32>(f: F, x: i32) -> i32 {
+    f(f(x))
+}
+
+funksiya asosiy() {
+    yozln!("{SALOM}! MAKS = {}", MAKS);
+    yozln!("masofa = {:.4}", geometriya::masofa((0.0, 0.0), (3.0, 4.0)));
+    yozln!("{} {} {}", eng_kattasi(&[3, 9, 2]), eng_kattasi(&[1.5, 0.2]), eng_kattasi(&['a', 'z', 'q']));
+
+    deylik ozgar t = Toplam::yangi();
+    yozln!("{} {} {}", t.qosh("olma"), t.qosh("nok"), t.qosh("olma"));
+    yozln!("{:?}", t);
+
+    deylik r = Tugun(1, Quti::yangi(Tugun(2, Quti::yangi(Tugun(3, Quti::yangi(Bosh))))));
+    yozln!("yigindi = {}", yigindi(&r));
+
+    deylik ozgar sanoq: HashMap<Rang, u32> = HashMap::yangi();
+    har (i, rang) ichida Rang::hammasi().takror().enumerate() {
+        sanoq.kiritish(*rang, i sifatida u32 * 10);
+    }
+    deylik ozgar juftlar: Vektor<_> = sanoq.takror().yig();
+    juftlar.sort();
+    yozln!("{:?}", juftlar);
+
+    deylik besh = qoshuvchi(5);
+    yozln!("{}", qollash(&besh, 1));
+    yozln!("{}", qollash(|x| x * 3, 2));
+
+    deylik ozgar sozlar: Vektor<Satr> = "bir ikki uch tort besh olti".split(' ').map(Satr::dan).yig();
+    sozlar.sort_by(|a, b| b.uzunlik().cmp(&a.uzunlik()).then(a.cmp(b)));
+    yozln!("{:?}", &sozlar[..MAKS]);
+    sozlar.retain(|s| !s.bormi('i'));
+    yozln!("{:?}", sozlar);
+
+    deylik x = 5;
+    deylik x = x * 2;
+    {
+        deylik x = "ichki";
+        yozln!("{x}");
+    }
+    yozln!("{x}");
+
+    deylik ozgar i = 0;
+    deylik topildi = tsikl {
+        i += 1;
+        agar i * i > 50 {
+            toxta i;
+        }
+    };
+    yozln!("{topildi}");
+
+    deylik matn = Satr::dan("Salom, Dunyo");
+    deylik unlilar = matn.chars().filter(|c| "aeiouoAEIOU".bormi(*c)).count();
+    yozln!("unlilar: {unlilar}, katta: {}, kichik: {}", matn.to_uppercase(), matn.to_lowercase());
+    yozln!("{:?}", matn.find("Dunyo"));
+    yozln!("{}", &matn[0..5]);
+    yozln!("{:?}", matn.char_indices().filter(|(_, c)| c.is_uppercase()).map(|(i, _)| i).yig::<Vektor<_>>());
+    deylik ozgar s = Satr::yangi();
+    har (i, c) ichida ['a', 'b', 'c'].takror().enumerate() {
+        agar i > 0 { s.push_str(", "); }
+        s.qosh(*c);
+    }
+    yozln!("{s}");
+    yozln!("{:?}", (1..=4).fold(1, |a, b| a * b));
+    yozln!("{:?}", vektor![3, 1, 2].into_iter().max_by_key(|x| (*x sifatida i32 - 2).abs()));
+}

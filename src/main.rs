@@ -1,4 +1,5 @@
 mod lugat;
+mod talqin;
 mod tarjimon;
 
 use std::collections::HashMap;
@@ -10,7 +11,9 @@ const YORDAM: &str = "\
 uzrust — o'zbekcha kalit so'zli Rust
 
 Foydalanish:
-  uzrust ishga   <fayl.uzrs> [-- argumentlar]   Kompilyatsiya qilib ishga tushiradi
+  uzrust talqin  <fayl.uzrs>                    Interpretator bilan ishga tushiradi (Rust shart emas)
+  uzrust muloqot                                Interaktiv rejim (kod yozib, darrov natija ko'rish)
+  uzrust ishga   <fayl.uzrs> [-- argumentlar]   Rust bilan kompilyatsiya qilib ishga tushiradi
   uzrust qur     <fayl.uzrs>                    Bajariladigan fayl yaratadi
   uzrust tarjima <fayl.uzrs>                    Rust kodini ekranga chiqaradi
   uzrust teskari <fayl.rs>                      Rust kodini o'zbekchaga o'giradi
@@ -21,7 +24,8 @@ fn main() {
     let buyruq = args.first().map(String::as_str).unwrap_or("");
 
     let uz_rust: HashMap<&str, &str> = lugat::LUGAT.iter().copied().collect();
-    let rust_uz: HashMap<&str, &str> = lugat::LUGAT.iter().map(|(u, r)| (*r, *u)).collect();
+    // bir nechta o'zbekcha so'z bir Rust so'ziga mos kelsa, birinchisi tanlanadi
+    let rust_uz: HashMap<&str, &str> = lugat::LUGAT.iter().rev().map(|(u, r)| (*r, *u)).collect();
 
     match buyruq {
         "lugat" => {
@@ -29,6 +33,15 @@ fn main() {
                 println!("{u:<14} → {r}");
             }
         }
+        "talqin" | "interpret" => {
+            let yol = fayl_arg(&args).to_string();
+            let manba = oqi(&yol);
+            exit(katta_stekda(move || talqin::ishga_tushir(&manba, &yol)));
+        }
+        "muloqot" | "repl" => exit(katta_stekda(|| {
+            talqin::muloqot();
+            0
+        })),
         "tarjima" => print!("{}", tarjimon::ogir(&oqi(fayl_arg(&args)), &uz_rust)),
         "teskari" => print!("{}", tarjimon::ogir(&oqi(fayl_arg(&args)), &rust_uz)),
         "qur" | "build" => {
@@ -51,6 +64,16 @@ fn main() {
             }
         }
     }
+}
+
+/// Interpretator chuqur rekursiya uchun katta stekda ishlaydi.
+fn katta_stekda(f: impl FnOnce() -> i32 + Send + 'static) -> i32 {
+    std::thread::Builder::new()
+        .stack_size(1 << 30)
+        .spawn(f)
+        .expect("ip yaratib bo'lmadi")
+        .join()
+        .unwrap_or(101)
 }
 
 fn fayl_arg(args: &[String]) -> &str {
@@ -76,7 +99,11 @@ fn qur(yol: &str, lugat: &HashMap<&str, &str>) -> PathBuf {
     let papka = Path::new(yol).parent().unwrap_or(Path::new(".")).join(".uzrust");
     fs::create_dir_all(&papka).expect("xato: .uzrust papkasini yaratib bo'lmadi");
     let rs = papka.join(format!("{nom}.rs"));
-    let bin = papka.join(if cfg!(windows) { format!("{nom}.exe") } else { nom.to_string() });
+    let bin = papka.join(if cfg!(windows) {
+        format!("{nom}.exe")
+    } else {
+        nom.to_string()
+    });
     fs::write(&rs, rust_kod).expect("xato: oraliq faylni yozib bo'lmadi");
 
     let chiqish = Command::new("rustc")

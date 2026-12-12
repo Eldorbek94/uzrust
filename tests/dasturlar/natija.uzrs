@@ -1,0 +1,137 @@
+#[derive(Debug)]
+tanlov Amal {
+    Qosh(f64, f64),
+    Bol { a: f64, b: f64 },
+    Ildiz(f64),
+}
+
+#[derive(Debug)]
+tanlov HisobXato {
+    NolgaBolish,
+    ManfiyIldiz(f64),
+}
+
+funksiya hisobla(amal: &Amal) -> Natija<f64, HisobXato> {
+    moslash amal {
+        Amal::Qosh(a, b) => Yaxshi(a + b),
+        Amal::Bol { a, b } => {
+            agar *b == 0.0 {
+                Xato(HisobXato::NolgaBolish)
+            } aks {
+                Yaxshi(a / b)
+            }
+        }
+        Amal::Ildiz(x) agar *x < 0.0 => Xato(HisobXato::ManfiyIldiz(*x)),
+        Amal::Ildiz(x) => Yaxshi(x.sqrt()),
+    }
+}
+
+funksiya zanjir(x: f64) -> Natija<f64, HisobXato> {
+    deylik a = hisobla(&Amal::Ildiz(x))?;
+    deylik b = hisobla(&Amal::Bol { a: 100.0, b: a })?;
+    Yaxshi(b + 1.0)
+}
+
+funksiya sonni_oqi(s: &str) -> Natija<i32, Satr> {
+    s.trim().parse::<i32>().map_err(|e| shakl!("'{}' son emas: {}", s, e))
+}
+
+tuzilma Hisoblagich {
+    qiymat: i32,
+    tarix: Vektor<i32>,
+}
+
+amalga Hisoblagich {
+    funksiya yangi() -> Ozi {
+        Ozi { qiymat: 0, tarix: Vektor::yangi() }
+    }
+    funksiya qosh(&ozgar ozi, n: i32) -> &ozgar Ozi {
+        ozi.qiymat += n;
+        ozi.tarix.qosh(ozi.qiymat);
+        ozi
+    }
+}
+
+funksiya ikkilantir(v: &ozgar [i32]) {
+    har x ichida v.iter_mut() {
+        *x *= 2;
+    }
+}
+
+funksiya asosiy() {
+    deylik amallar = vektor![
+        Amal::Qosh(2.0, 3.5),
+        Amal::Bol { a: 1.0, b: 0.0 },
+        Amal::Ildiz(-4.0),
+        Amal::Ildiz(16.0),
+    ];
+    har a ichida &amallar {
+        moslash hisobla(a) {
+            Yaxshi(n) => yozln!("{:?} = {}", a, n),
+            Xato(x) => yozln!("{:?} -> xato: {:?}", a, x),
+        }
+    }
+    yozln!("{:?}", zanjir(25.0));
+    yozln!("{:?}", zanjir(0.0));
+    yozln!("{:?}", zanjir(-1.0));
+    yozln!("{:?} {:?}", sonni_oqi(" 42 "), sonni_oqi("abc"));
+
+    deylik ozgar h = Hisoblagich::yangi();
+    h.qosh(5).qosh(10).qosh(-3);
+    yozln!("qiymat={} tarix={:?}", h.qiymat, h.tarix);
+
+    deylik ozgar v = vektor![1, 2, 3];
+    ikkilantir(&ozgar v);
+    yozln!("{:?}", v);
+
+    deylik ozgar x = 5;
+    {
+        deylik r = &ozgar x;
+        *r += 10;
+    }
+    yozln!("x={x}");
+
+    deylik ozgar sanoq = 0;
+    deylik ozgar oshir = || sanoq += 1;
+    oshir();
+    oshir();
+    yozln!("sanoq={sanoq}");
+
+    deylik qoshuvchi = |n: i32| kochir |x: i32| x + n;
+    deylik besh_qosh = qoshuvchi(5);
+    yozln!("{}", besh_qosh(10));
+
+    deylik natija = 'tashqi: tsikl {
+        har i ichida 1.. {
+            har j ichida 1..i {
+                agar i * j == 42 {
+                    toxta 'tashqi (i, j);
+                }
+            }
+        }
+    };
+    yozln!("{:?}", natija);
+
+    deylik ixt: Ixtiyoriy<i32> = Bor(3);
+    agar deylik Bor(n) = ixt {
+        yozln!("bor: {n}");
+    }
+    deylik Bor(m) = ixt aks { qaytar; };
+    yozln!("{}", m * 2);
+    deylik sonlar = [3, 1, 4, 1, 5, 9, 2, 6];
+    moslash sonlar {
+        [birinchi, .., oxirgi] => yozln!("{birinchi}..{oxirgi}"),
+    }
+    deylik ozgar st = vektor![1];
+    toki deylik Bor(top) = st.pop() {
+        yozln!("top={top}");
+        agar top < 3 { st.qosh(top + 1); }
+    }
+    deylik c = 'z';
+    deylik turi = moslash c {
+        'a'..='m' => "birinchi yarim",
+        'n'..='z' => "ikkinchi yarim",
+        _ => "boshqa",
+    };
+    yozln!("{turi} {}", matches!(c, 'x' | 'y' | 'z'));
+}

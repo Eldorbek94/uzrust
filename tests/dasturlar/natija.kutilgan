@@ -1,0 +1,21 @@
+Qosh(2.0, 3.5) = 5.5
+Bol { a: 1.0, b: 0.0 } -> xato: NolgaBolish
+Ildiz(-4.0) -> xato: ManfiyIldiz(-4.0)
+Ildiz(16.0) = 4
+Ok(21.0)
+Err(NolgaBolish)
+Err(ManfiyIldiz(-1.0))
+Ok(42) Err("'abc' son emas: invalid digit found in string")
+qiymat=12 tarix=[5, 15, 12]
+[2, 4, 6]
+x=15
+sanoq=2
+15
+(7, 6)
+bor: 3
+6
+3..6
+top=1
+top=2
+top=3
+ikkinchi yarim true
